@@ -1,10 +1,9 @@
-// Core exports
+// Core exports (server-safe - no React hooks)
 export { artifact } from "./artifact";
 export {
   artifacts,
   createTypedContext,
 } from "./context";
-export { useArtifact } from "./hooks";
 export { StreamingArtifact } from "./streaming";
 
 // Type exports
