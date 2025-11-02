@@ -1,8 +1,8 @@
 import { AIDevtools } from "@ai-sdk-tools/devtools";
-import { Provider as ChatProvider } from "@ai-sdk-tools/store";
 import { redirect } from "next/navigation";
 import { ChatInterface } from "@/components/chat";
 import { loadChatHistory } from "@/lib/data";
+import { CustomStoreProvider } from "@/app/custom-store/custom-store-provider";
 
 type Props = {
   params: Promise<{ chatId?: string[] }>;
@@ -14,21 +14,21 @@ export default async function Page({ params }: Props) {
   // Extract the first chatId if it exists
   const currentChatId = chatId?.at(0);
 
+  const initialMessages = currentChatId
+    ? await loadChatHistory(currentChatId)
+    : [];
+
   try {
     // Load chat history if we have a chatId
-    const initialMessages = currentChatId
-      ? await loadChatHistory(currentChatId)
-      : [];
-
     return (
-      <ChatProvider
-        key={currentChatId || "home"}
+      <CustomStoreProvider
+        chatKey={currentChatId || "home"}
         initialMessages={initialMessages}
       >
         <ChatInterface />
 
         {process.env.NODE_ENV === "development" && <AIDevtools />}
-      </ChatProvider>
+      </CustomStoreProvider>
     );
   } catch {
     // If there's an error loading the chat history, redirect to home
